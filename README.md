@@ -1,24 +1,20 @@
-
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Feliz Navidad, Dayana</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
-      height: 100dvh;
       background: #050505;
       overflow: hidden;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
       color: #f9eef4;
       -webkit-tap-highlight-color: transparent;
-      touch-action: none;
-      overscroll-behavior: none;
-      user-select: none;
-      -webkit-user-select: none;
+      touch-action: manipulation;
     }
     canvas { display: block; width: 100%; height: 100%; }
 
@@ -33,7 +29,6 @@
       justify-content: center;
       z-index: 20;
       cursor: pointer;
-      padding: 20px;
       transition: opacity 1.1s ease, visibility 1.1s ease;
     }
     .gift-overlay.opened {
@@ -145,20 +140,12 @@
       letter-spacing: 0.08em;
       text-align: center;
       padding: 0 20px;
-      line-height: 1.5;
     }
 
-    /* Barra superior de cartas para que NUNCA se encimen con las flores */
+    /* Cartas flotantes alrededor del ramo */
     .letters-layer {
       position: fixed;
-      top: calc(36px + env(safe-area-inset-top, 0px));
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      padding: 0 12px;
+      inset: 0;
       pointer-events: none;
       z-index: 5;
       opacity: 0;
@@ -166,23 +153,22 @@
     }
     .letters-layer.visible { opacity: 1; }
     .letter-btn {
-      position: relative;
+      position: absolute;
       pointer-events: auto;
       background: rgba(255, 190, 220, 0.14);
       border: 1px solid rgba(255, 190, 220, 0.45);
       border-radius: 10px;
       padding: 8px 11px;
       color: #ffe4f0;
-      font-size: 16px;
+      font-size: 18px;
       cursor: pointer;
       backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
       box-shadow: 0 0 18px rgba(255, 118, 178, 0.35);
       transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
       animation: floatLetter 3.6s ease-in-out infinite;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
     .letter-btn span {
       font-size: 10px;
@@ -190,7 +176,7 @@
       font-family: inherit;
     }
     .letter-btn:hover {
-      transform: scale(1.12) !important;
+      transform: scale(1.14) !important;
       background: rgba(255, 120, 180, 0.30);
       border-color: #ffd0e6;
     }
@@ -201,7 +187,7 @@
     }
     @keyframes floatLetter {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
+      50% { transform: translateY(-9px); }
     }
 
     /* Modal de la carta secreta */
@@ -210,7 +196,6 @@
       inset: 0;
       background: rgba(5, 2, 8, 0.72);
       backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -273,7 +258,7 @@
       position: fixed;
       left: 18px;
       right: 18px;
-      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      bottom: 18px;
       pointer-events: none;
       text-shadow: 0 0 14px rgba(255, 130, 185, 0.55);
       z-index: 2;
@@ -285,16 +270,14 @@
     .hud .sub { font-size: 11px; color: #e2c5d4; margin-top: 3px; line-height: 1.35; }
     .hint {
       position: fixed;
-      top: calc(12px + env(safe-area-inset-top, 0px));
-      left: 14px;
+      top: 12px;
       right: 14px;
       font-size: 10px;
       color: rgba(248, 238, 244, 0.58);
       pointer-events: none;
-      text-align: center;
+      text-align: right;
       opacity: 0;
       transition: opacity 1.2s ease 0.6s;
-      z-index: 2;
     }
     .hint.visible { opacity: 1; }
   </style>
@@ -311,7 +294,7 @@
     <div class="gift-hint">Esta navidad no podré estar presente contigo, pero siempre estaré para ti.</div>
   </div>
 
-  <!-- Cartas ordenadas arriba para no encimarse con las flores -->
+  <!-- Cartas flotantes alrededor de las flores -->
   <div class="letters-layer" id="lettersLayer"></div>
 
   <!-- Modal para leer cada mensaje secreto -->
@@ -327,8 +310,8 @@
   <canvas id="c"></canvas>
   <div class="hud" id="hud">
     <div class="title" id="title"> ✦ Feliz Navidad, Dayana ✦</div>
-    <div class="sub" id="dedication">Con mucho cariño y amor para ti. De parte de tu querido polito canché.</div>
-    <div class="sub" id="stats">De parte de tu querido polito canché</div>
+    <div class="sub" id="dedication">Con mucho cariño y amor para ti. De parte de  tu querido polito canché.</div>
+    <div class="sub" id="stats">De parte de  tu querido polito canché</div>
   </div>
 
   <script>
@@ -344,44 +327,47 @@
     const letterBody = document.getElementById("letterBody");
     const letterClose = document.getElementById("letterClose");
 
-    // ✦ Mensajes secretos de las cartas ✦
+    // ✦ Mensajes secretos de las cartas alrededor del ramo ✦
+    // Puedes editar los títulos, textos y posiciones (top / left en %)
     const SECRET_LETTERS = [
       {
         label: "1",
         title: "Lo que más me gusta de ti ✦",
         body: "Me encanta tu forma de ser, tu sonrisa tan sobresaliente de todas y cómo logras hacer que hasta un día normal se sienta especial.",
-        delay: "0s"
+        top: "18%", left: "10%", delay: "0s"
       },
       {
         label: "2",
-        title: "Mi regalo de Navidad o Reyes",
+        title: "Mi regalo de Navidadad o Reyes",
         body: "Que nunca te falten motivos para sonreír, y ojalá yo pueda seguir siendo parte de muchos de ellos.",
-        delay: "0.4s"
+        top: "15%", left: "72%", delay: "0.7s"
       },
       {
         label: "3",
         title: "Un secreto...",
         body: "Cada vez que veo tu nombre en mi teléfono, me sacas una sonrisa sin siquiera intentarlo.",
-        delay: "0.8s"
+        top: "44%", left: "6%", delay: "1.4s"
       },
       {
         label: "4",
         title: "Sobre estas flores",
         body: "Se lo mucho que te encantan las flores, así que te hice unas que nunca se apagan y siempre llevan tu nombre.",
-        delay: "1.2s"
+        top: "48%", left: "78%", delay: "2.1s"
       },
       {
         label: "5",
         title: "Para ti, Dayana ♥",
         body: "Te quiero mucho, me gustas demasiado y te amo. Gracias por existir y por ser tú.",
-        delay: "1.6s"
+        top: "71%", left: "14%", delay: "1.1s"
       }
     ];
 
-    // Crear los botones de las cartas en fila superior sin tapar el ramo
+    // Crear los botones de las cartas
     SECRET_LETTERS.forEach((item) => {
       const btn = document.createElement("button");
       btn.className = "letter-btn";
+      btn.style.top = item.top;
+      btn.style.left = item.left;
       btn.style.animationDelay = item.delay;
       btn.innerHTML = `✉<span>${item.label}</span>`;
       btn.addEventListener("click", (e) => {
@@ -485,7 +471,7 @@
     ];
     let themeIdx = 0;
 
-    let W = 0, H = 0, cols = 0, rows = 0, cellW = 6, cellH = 8, isPortrait = false;
+    let W = 0, H = 0, cols = 0, rows = 0, cellW = 6, cellH = 8;
     let paused = false, holdTimer = null;
     let dragX = 0, manualYaw = 0, isDragging = false;
     let lastTime = performance.now();
@@ -692,7 +678,6 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
       H = window.innerHeight;
-      isPortrait = H > W;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -740,15 +725,14 @@
       const ct = Math.cos(tilt), st = Math.sin(tilt);
       const ry = y * ct - rz * st;
       const fz = y * st + rz * ct;
-      const zCam = (isPortrait ? 6.0 : 5.4) - fz;
-      const fov = Math.min(W, H) * (isPortrait ? 1.08 : 0.98);
+      const zCam = 5.4 - fz;
+      const fov = Math.min(W, H) * 0.98;
       const k = fov / Math.max(1.2, zCam);
-      // Baja ligeramente el centro del ramo para dejar espacio libre arriba a las cartas
-      return [W * 0.5 + rx * k, H * 0.57 - ry * k, zCam];
+      return [W * 0.5 + rx * k, H * 0.54 - ry * k, zCam];
     }
 
     function render(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = (now - lastTime) / 1000;
       lastTime = now;
 
       if (giftOpened && !paused) elapsed += dt;
@@ -762,7 +746,7 @@
         return;
       }
 
-      const grad = ctx.createRadialGradient(W * 0.5, H * 0.52, 20, W * 0.5, H * 0.52, Math.max(W, H) * 0.62);
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.62);
       grad.addColorStop(0, theme.glow);
       grad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = grad;
