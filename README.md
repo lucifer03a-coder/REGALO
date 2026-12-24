@@ -1,22 +1,32 @@
 
+
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Feliz Navidad, Dayana</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
-      background: #050505;
+      height: 100dvh;
+      background: #0d0204;
       overflow: hidden;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
-      color: #f9eef4;
+      color: #fff2f2;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      touch-action: none;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    canvas { display: block; width: 100%; height: 100%; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
 
     /* Pantalla inicial del regalo - Rojo Navidad */
     .gift-overlay {
@@ -29,6 +39,7 @@
       justify-content: center;
       z-index: 20;
       cursor: pointer;
+      padding: 24px;
       transition: opacity 1.1s ease, visibility 1.1s ease;
     }
     .gift-overlay.opened {
@@ -38,7 +49,7 @@
     }
     .gift-label {
       margin-bottom: 42px;
-      font-size: 15px;
+      font-size: clamp(14px, 4.2vw, 16px);
       letter-spacing: 0.12em;
       color: #ffd8d8;
       text-shadow: 0 0 18px rgba(255, 50, 60, 0.85);
@@ -56,6 +67,7 @@
       height: 130px;
       transition: transform 0.3s ease;
     }
+    .gift-overlay:active .gift-box,
     .gift-overlay:hover .gift-box { transform: scale(1.06); }
     .gift-body {
       position: absolute;
@@ -135,14 +147,15 @@
     }
     .gift-hint {
       margin-top: 34px;
-      font-size: 11px;
-      color: rgba(255, 215, 215, 0.72);
-      letter-spacing: 0.08em;
+      font-size: clamp(11px, 3.2vw, 12px);
+      color: rgba(255, 215, 215, 0.78);
+      letter-spacing: 0.06em;
       text-align: center;
-      padding: 0 20px;
+      line-height: 1.5;
+      max-width: 300px;
     }
 
-    /* Cartas flotantes alrededor del ramo */
+    /* Cartas flotantes alrededor del ramo - Rojo Navidad */
     .letters-layer {
       position: fixed;
       inset: 0;
@@ -155,47 +168,53 @@
     .letter-btn {
       position: absolute;
       pointer-events: auto;
-      background: rgba(255, 190, 220, 0.14);
-      border: 1px solid rgba(255, 190, 220, 0.45);
-      border-radius: 10px;
-      padding: 8px 11px;
-      color: #ffe4f0;
+      background: rgba(165, 16, 28, 0.52);
+      border: 1px solid rgba(255, 130, 140, 0.8);
+      border-radius: 12px;
+      padding: 9px 12px;
+      min-width: 48px;
+      min-height: 40px;
+      color: #ffeaea;
       font-size: 18px;
       cursor: pointer;
-      backdrop-filter: blur(4px);
-      box-shadow: 0 0 18px rgba(255, 118, 178, 0.35);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      box-shadow: 0 0 18px rgba(220, 30, 45, 0.55);
       transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
       animation: floatLetter 3.6s ease-in-out infinite;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
     }
     .letter-btn span {
-      font-size: 10px;
-      letter-spacing: 0.05em;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.04em;
       font-family: inherit;
     }
-    .letter-btn:hover {
-      transform: scale(1.14) !important;
-      background: rgba(255, 120, 180, 0.30);
-      border-color: #ffd0e6;
+    .letter-btn:active {
+      transform: scale(0.95) !important;
+      background: rgba(210, 25, 40, 0.8);
     }
     .letter-btn.read {
-      opacity: 0.58;
-      border-color: rgba(130, 215, 255, 0.45);
-      box-shadow: 0 0 12px rgba(100, 200, 255, 0.22);
+      opacity: 0.65;
+      background: rgba(100, 10, 18, 0.42);
+      border-color: rgba(255, 180, 180, 0.45);
+      box-shadow: 0 0 12px rgba(200, 40, 50, 0.3);
     }
     @keyframes floatLetter {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-9px); }
+      50% { transform: translateY(-8px); }
     }
 
-    /* Modal de la carta secreta */
+    /* Modal de la carta secreta - Rojo Navidad */
     .letter-modal {
       position: fixed;
       inset: 0;
-      background: rgba(5, 2, 8, 0.72);
+      background: rgba(15, 2, 4, 0.82);
       backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -213,11 +232,11 @@
       position: relative;
       width: 100%;
       max-width: 340px;
-      background: linear-gradient(155deg, rgba(40, 14, 28, 0.96), rgba(14, 18, 34, 0.96));
-      border: 1px solid rgba(255, 182, 216, 0.55);
-      border-radius: 14px;
-      padding: 24px 22px 20px;
-      box-shadow: 0 20px 60px rgba(255, 100, 170, 0.28);
+      background: linear-gradient(155deg, rgba(125, 12, 22, 0.96), rgba(45, 4, 8, 0.98));
+      border: 1px solid rgba(255, 140, 148, 0.72);
+      border-radius: 16px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 20px 60px rgba(220, 30, 45, 0.45);
       text-align: center;
       transform: translateY(18px) scale(0.95);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -226,58 +245,57 @@
       transform: translateY(0) scale(1);
     }
     .letter-card h3 {
-      font-size: 14px;
-      color: #ffd0e6;
-      letter-spacing: 0.08em;
+      font-size: 15px;
+      color: #ffd6d6;
+      letter-spacing: 0.06em;
       margin-bottom: 12px;
-      text-shadow: 0 0 12px rgba(255, 118, 178, 0.6);
+      text-shadow: 0 0 12px rgba(255, 60, 70, 0.75);
     }
     .letter-card p {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #f9eef4;
-      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #fff2f2;
+      margin-bottom: 20px;
     }
     .letter-close {
-      background: rgba(255, 120, 180, 0.22);
-      border: 1px solid rgba(255, 182, 216, 0.55);
-      color: #ffe8f2;
-      padding: 7px 18px;
+      background: rgba(210, 28, 42, 0.65);
+      border: 1px solid rgba(255, 175, 180, 0.8);
+      color: #fff0f0;
+      padding: 10px 22px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       letter-spacing: 0.08em;
       cursor: pointer;
     }
-    .letter-close:hover {
-      background: rgba(255, 120, 180, 0.4);
-    }
 
-    /* HUD */
+    /* HUD adaptado a zonas seguras de celular */
     .hud {
       position: fixed;
-      left: 18px;
-      right: 18px;
-      bottom: 18px;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       pointer-events: none;
-      text-shadow: 0 0 14px rgba(255, 130, 185, 0.55);
+      text-shadow: 0 0 14px rgba(255, 45, 60, 0.85);
       z-index: 2;
       opacity: 0;
       transition: opacity 1.2s ease 0.4s;
     }
     .hud.visible { opacity: 1; }
-    .hud .title { font-size: 16px; font-weight: 700; letter-spacing: 0.06em; }
-    .hud .sub { font-size: 11px; color: #e2c5d4; margin-top: 3px; line-height: 1.35; }
+    .hud .title { font-size: clamp(14px, 4.2vw, 16px); font-weight: 700; letter-spacing: 0.05em; color: #ffe5e5; }
+    .hud .sub { font-size: clamp(10px, 2.8vw, 11px); color: #f4c6c8; margin-top: 3px; line-height: 1.35; }
     .hint {
       position: fixed;
-      top: 12px;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 14px;
       right: 14px;
-      font-size: 10px;
-      color: rgba(248, 238, 244, 0.58);
+      font-size: clamp(9.5px, 2.5vw, 10.5px);
+      color: rgba(255, 220, 220, 0.72);
       pointer-events: none;
-      text-align: right;
+      text-align: center;
       opacity: 0;
       transition: opacity 1.2s ease 0.6s;
+      z-index: 2;
     }
     .hint.visible { opacity: 1; }
   </style>
@@ -291,7 +309,7 @@
       <div class="gift-lid"></div>
       <div class="gift-body"></div>
     </div>
-    <div class="gift-hint">Esta navidad no podré estar presente contigo, pero siempre estaré para ti.</div>
+    <div class="gift-hint">Esta navidad no podré estar presente contigo, pero siempre estaré para ti.<br><br>Toca la caja para abrir</div>
   </div>
 
   <!-- Cartas flotantes alrededor de las flores -->
@@ -306,12 +324,12 @@
     </div>
   </div>
 
-  <div class="hint" id="hint">toca: Cambiar de color · Mantén: Pausa · Desliza: Rotar</div>
+  <div class="hint" id="hint">Toca: color · Mantén: pausa · Desliza: rotar</div>
   <canvas id="c"></canvas>
   <div class="hud" id="hud">
-    <div class="title" id="title"> ✦ Feliz Navidad, Dayana ✦</div>
-    <div class="sub" id="dedication">Con mucho cariño y amor para ti. De parte de  tu querido polito canché.</div>
-    <div class="sub" id="stats">De parte de  tu querido polito canché</div>
+    <div class="title" id="title">✦ Feliz Navidad, Dayana ✦</div>
+    <div class="sub" id="dedication">Con mucho cariño y amor para ti. De parte de tu querido polito canché.</div>
+    <div class="sub" id="stats"></div>
   </div>
 
   <script>
@@ -327,47 +345,47 @@
     const letterBody = document.getElementById("letterBody");
     const letterClose = document.getElementById("letterClose");
 
-    // ✦ Mensajes secretos de las cartas alrededor del ramo ✦
-    // Puedes editar los títulos, textos y posiciones (top / left en %)
+    // ✦ Mensajes secretos posicionados para verse bien en celular ✦
     const SECRET_LETTERS = [
       {
         label: "1",
         title: "Lo que más me gusta de ti ✦",
         body: "Me encanta tu forma de ser, tu sonrisa tan sobresaliente de todas y cómo logras hacer que hasta un día normal se sienta especial.",
-        top: "18%", left: "10%", delay: "0s"
+        top: "13%", left: "6%", delay: "0s"
       },
       {
         label: "2",
-        title: "Mi regalo de Navidadad o Reyes",
+        title: "Mi regalo de Navidad o Reyes",
         body: "Que nunca te falten motivos para sonreír, y ojalá yo pueda seguir siendo parte de muchos de ellos.",
-        top: "15%", left: "72%", delay: "0.7s"
+        top: "13%", right: "6%", delay: "0.7s"
       },
       {
         label: "3",
         title: "Un secreto...",
         body: "Cada vez que veo tu nombre en mi teléfono, me sacas una sonrisa sin siquiera intentarlo.",
-        top: "44%", left: "6%", delay: "1.4s"
+        top: "42%", left: "4%", delay: "1.4s"
       },
       {
         label: "4",
         title: "Sobre estas flores",
         body: "Se lo mucho que te encantan las flores, así que te hice unas que nunca se apagan y siempre llevan tu nombre.",
-        top: "48%", left: "78%", delay: "2.1s"
+        top: "42%", right: "4%", delay: "2.1s"
       },
       {
         label: "5",
         title: "Para ti, Dayana ♥",
         body: "Te quiero mucho, me gustas demasiado y te amo. Gracias por existir y por ser tú.",
-        top: "71%", left: "14%", delay: "1.1s"
+        top: "72%", left: "50%", center: true, delay: "1.1s"
       }
     ];
 
-    // Crear los botones de las cartas
     SECRET_LETTERS.forEach((item) => {
       const btn = document.createElement("button");
       btn.className = "letter-btn";
       btn.style.top = item.top;
-      btn.style.left = item.left;
+      if (item.left) btn.style.left = item.left;
+      if (item.right) btn.style.right = item.right;
+      if (item.center) btn.style.marginLeft = "-28px";
       btn.style.animationDelay = item.delay;
       btn.innerHTML = `✉<span>${item.label}</span>`;
       btn.addEventListener("click", (e) => {
@@ -403,7 +421,6 @@
       }, 650);
     });
 
-    // Palabras y frases integradas en los materiales ASCII
     const TOKENS = {
       lily:       ["~;", "Dayana", "teamoDayana"],
       stamen:     ["i;", "luz", "01*+"],
@@ -411,67 +428,67 @@
       leaf:       [";,", "leaf()", "Dayana"],
       wrap:       [":;", "teamo", "DayanaWrapPaper"],
       ribbon:     ["=-", "bow()", "tequieromucho"],
-      jellyBlue:  ["~o", "azul*", "DayanaMedusa"],
-      jellyPink:  ["~@", "rosa*", "teamoDayana"],
-      tentBlue:   ["|:", "luz~", "megustas"],
-      tentPink:   ["|;", "teamo~", "tequieromucho"],
+      jellyRed:   ["~@", "amor*", "DayanaMedusa"],
+      jellyLight: ["~o", "navidad*", "teamoDayana"],
+      tentRed:    ["|:", "luz~", "megustas"],
+      tentLight:  ["|;", "teamo~", "tequieromucho"],
       dew:        ["o", "✦", "@teamo"],
       ambient:    ["teamo", "megustas", "tequieromuchoDayana"]
     };
 
     const THEMES = [
       {
-        name: "Rosa & Medusas",
-        bg: "#050505",
+        name: "Navidad & Flores Rosas",
+        bg: "#0e0204",
         lily: [252, 114, 176],
         stamen: [236, 214, 128],
         rose: [246, 152, 156],
         leaf: [98, 160, 80],
-        wrap: [236, 156, 180],
-        ribbon: [255, 238, 228],
-        jellyBlue: [88, 205, 255],
-        jellyPink: [255, 110, 195],
-        tentBlue: [110, 180, 255],
-        tentPink: [255, 145, 210],
+        wrap: [188, 22, 34],
+        ribbon: [255, 218, 218],
+        jellyRed: [235, 38, 52],
+        jellyLight: [255, 95, 105],
+        tentRed: [200, 28, 42],
+        tentLight: [255, 130, 138],
         dew: [255, 252, 255],
-        glow: "rgba(255, 118, 178, 0.25)"
+        glow: "rgba(210, 25, 40, 0.34)"
       },
       {
         name: "Navidad Clásica",
-        bg: "#060203",
+        bg: "#0c0102",
         lily: [255, 76, 100],
         stamen: [255, 226, 124],
         rose: [230, 48, 66],
         leaf: [56, 158, 94],
-        wrap: [220, 180, 124],
-        ribbon: [255, 242, 198],
-        jellyBlue: [110, 220, 255],
-        jellyPink: [255, 125, 185],
-        tentBlue: [130, 200, 255],
-        tentPink: [255, 150, 200],
+        wrap: [170, 18, 28],
+        ribbon: [255, 240, 200],
+        jellyRed: [240, 45, 55],
+        jellyLight: [255, 120, 120],
+        tentRed: [195, 25, 35],
+        tentLight: [255, 145, 145],
         dew: [255, 252, 238],
-        glow: "rgba(255, 82, 98, 0.25)"
+        glow: "rgba(220, 35, 50, 0.32)"
       },
       {
         name: "Noche Dorada",
-        bg: "#050402",
+        bg: "#0a0202",
         lily: [255, 206, 120],
         stamen: [255, 244, 188],
         rose: [246, 158, 98],
         leaf: [112, 152, 88],
-        wrap: [196, 164, 124],
-        ribbon: [255, 248, 230],
-        jellyBlue: [120, 215, 255],
-        jellyPink: [255, 130, 190],
-        tentBlue: [150, 220, 255],
-        tentPink: [255, 165, 210],
+        wrap: [165, 20, 30],
+        ribbon: [255, 242, 210],
+        jellyRed: [230, 42, 48],
+        jellyLight: [255, 185, 120],
+        tentRed: [195, 35, 40],
+        tentLight: [255, 200, 140],
         dew: [255, 255, 246],
-        glow: "rgba(255, 198, 94, 0.23)"
+        glow: "rgba(215, 45, 45, 0.28)"
       }
     ];
     let themeIdx = 0;
 
-    let W = 0, H = 0, cols = 0, rows = 0, cellW = 6, cellH = 8;
+    let W = 0, H = 0, cols = 0, rows = 0, cellW = 6, cellH = 8, isPortrait = false;
     let paused = false, holdTimer = null;
     let dragX = 0, manualYaw = 0, isDragging = false;
     let lastTime = performance.now();
@@ -480,12 +497,37 @@
     const GOLDEN = Math.PI * (3 - Math.sqrt(5));
     const pts = [];
 
-    // Solo medusas en el fondo (espaciadas y lejos del ramo)
+    // ✦ Nieve cayendo detrás del ramo ✦
+    const SNOW_COUNT = 160;
+    const snowflakes = [];
+    for (let i = 0; i < SNOW_COUNT; i++) {
+      snowflakes.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.9 + Math.random() * 2.4,
+        speed: 0.045 + Math.random() * 0.09,
+        drift: (Math.random() - 0.5) * 0.025,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.60
+      });
+    }
+
+    // ✦ Muchas medusas en todos los lugares: chiquitas, medianas y grandes ✦
     const JELLYFISH = [
-      { xBase: -3.20, zBase: -4.2, yBase:  1.90, yAmp: 0.35, driftX: 0.28, phase: 0.5, scale: 2.35, pulseRate: 1.5, color: "blue" },
-      { xBase:  3.10, zBase: -4.6, yBase:  1.35, yAmp: 0.32, driftX: 0.25, phase: 2.8, scale: 2.60, pulseRate: 1.4, color: "pink" },
-      { xBase: -2.40, zBase: -5.4, yBase: -0.95, yAmp: 0.28, driftX: 0.22, phase: 4.3, scale: 1.95, pulseRate: 1.7, color: "pink" },
-      { xBase:  2.25, zBase: -5.8, yBase: -0.60, yAmp: 0.30, driftX: 0.24, phase: 1.6, scale: 2.10, pulseRate: 1.6, color: "blue" }
+      { xBase: -3.20, zBase: -4.2, yBase:  2.20, yAmp: 0.30, driftX: 0.22, phase: 0.4, scale: 2.35, pulseRate: 1.4, color: "red" },
+      { xBase:  3.10, zBase: -4.5, yBase:  1.75, yAmp: 0.28, driftX: 0.22, phase: 2.6, scale: 2.50, pulseRate: 1.3, color: "light" },
+      { xBase: -2.90, zBase: -5.2, yBase: -1.45, yAmp: 0.25, driftX: 0.20, phase: 4.1, scale: 2.15, pulseRate: 1.5, color: "light" },
+      { xBase:  2.85, zBase: -5.4, yBase: -1.35, yAmp: 0.25, driftX: 0.20, phase: 1.8, scale: 2.25, pulseRate: 1.5, color: "red" },
+      { xBase: -1.75, zBase: -4.8, yBase:  2.65, yAmp: 0.24, driftX: 0.18, phase: 1.1, scale: 1.45, pulseRate: 1.7, color: "light" },
+      { xBase:  1.65, zBase: -4.9, yBase:  2.55, yAmp: 0.22, driftX: 0.17, phase: 3.4, scale: 1.55, pulseRate: 1.6, color: "red" },
+      { xBase: -2.05, zBase: -5.6, yBase:  0.15, yAmp: 0.20, driftX: 0.16, phase: 5.0, scale: 1.35, pulseRate: 1.8, color: "red" },
+      { xBase:  2.05, zBase: -5.5, yBase:  0.05, yAmp: 0.22, driftX: 0.16, phase: 0.9, scale: 1.40, pulseRate: 1.7, color: "light" },
+      { xBase: -0.85, zBase: -4.4, yBase:  2.95, yAmp: 0.18, driftX: 0.14, phase: 2.2, scale: 0.85, pulseRate: 2.1, color: "red" },
+      { xBase:  0.80, zBase: -4.6, yBase:  2.80, yAmp: 0.18, driftX: 0.14, phase: 4.5, scale: 0.78, pulseRate: 2.2, color: "light" },
+      { xBase: -1.35, zBase: -5.3, yBase: -2.15, yAmp: 0.18, driftX: 0.14, phase: 1.4, scale: 0.82, pulseRate: 2.3, color: "red" },
+      { xBase:  1.30, zBase: -5.2, yBase: -2.25, yAmp: 0.18, driftX: 0.14, phase: 3.8, scale: 0.88, pulseRate: 2.2, color: "light" },
+      { xBase: -0.15, zBase: -6.0, yBase:  2.20, yAmp: 0.16, driftX: 0.12, phase: 0.2, scale: 0.70, pulseRate: 2.4, color: "light" },
+      { xBase:  0.20, zBase: -5.9, yBase: -2.05, yAmp: 0.16, driftX: 0.12, phase: 2.9, scale: 0.72, pulseRate: 2.4, color: "red" }
     ];
 
     const norm3 = (x, y, z) => {
@@ -507,7 +549,6 @@
     function buildBouquetWithDetailedPaper() {
       pts.length = 0;
 
-      // 1) Papel decorativo de 3 capas con pliegues, grano, ribete doble y reflejos
       const paperLayers = [
         [0, 5, 0.20, 0.00, -2.36, 1.56],
         [1, 6, 0.75, 0.10, -2.42, 1.64],
@@ -543,7 +584,6 @@
         }
       }
 
-      // 2) Banda + moño doble + colas onduladas
       for (let j = 0; j < 96; j++) {
         const a = (j / 96) * Math.PI * 2;
         for (let h = -2; h <= 2; h++) {
@@ -566,7 +606,6 @@
         }
       }
 
-      // 3) Hojas
       const leafAngles = 24;
       for (let l = 0; l < leafAngles; l++) {
         const baseA = (l / leafAngles) * Math.PI * 2 + 0.12;
@@ -586,7 +625,6 @@
         }
       }
 
-      // 4) Rosas en espiral de Fibonacci
       const roseSpots = [
         [0.0, 0.96, 0.0, 0.48],
         [0.92, 0.68, 0.44, 0.44],
@@ -615,7 +653,6 @@
         }
       }
 
-      // 5) Lirios + estambres + rocío
       const lilyCenters = [
         [0.0, 1.38, 0.0, 0.0, 1.0, 0.0],
         [0.98, 0.96, 0.36, 0.62, 0.72, 0.25],
@@ -678,10 +715,12 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
       H = window.innerHeight;
+      isPortrait = H > W;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // Ajuste fino de celdas ASCII para nitidez y fluidez en teléfonos
       cellW = W < 480 ? 5 : 6;
       cellH = W < 480 ? 7 : 8;
       cols = Math.ceil(W / cellW);
@@ -701,7 +740,7 @@
       if (!isDragging || !giftOpened) return;
       const dx = e.clientX - dragX;
       dragX = e.clientX;
-      if (Math.abs(dx) > 2 && holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (Math.abs(dx) > 3 && holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
       manualYaw += dx * 0.012;
     });
     window.addEventListener("pointerup", () => {
@@ -725,14 +764,15 @@
       const ct = Math.cos(tilt), st = Math.sin(tilt);
       const ry = y * ct - rz * st;
       const fz = y * st + rz * ct;
-      const zCam = 5.4 - fz;
-      const fov = Math.min(W, H) * 0.98;
+      // Cámara más alejada en pantallas verticales de teléfono para que el ramo quepa entero
+      const zCam = (isPortrait ? 6.2 : 5.4) - fz;
+      const fov = Math.min(W, H) * (isPortrait ? 1.12 : 0.98);
       const k = fov / Math.max(1.2, zCam);
-      return [W * 0.5 + rx * k, H * 0.54 - ry * k, zCam];
+      return [W * 0.5 + rx * k, H * (isPortrait ? 0.49 : 0.54) - ry * k, zCam];
     }
 
     function render(now) {
-      const dt = (now - lastTime) / 1000;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
       if (giftOpened && !paused) elapsed += dt;
@@ -746,11 +786,27 @@
         return;
       }
 
-      const grad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.62);
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.68);
       grad.addColorStop(0, theme.glow);
       grad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
+
+      // Nieve cayendo detrás de las rosas y las medusas
+      for (let i = 0; i < snowflakes.length; i++) {
+        const s = snowflakes[i];
+        if (!paused) {
+          s.y += s.speed * dt;
+          s.x += (s.drift + Math.sin(elapsed * 0.9 + s.phase) * 0.012) * dt;
+          if (s.y > 1.03) { s.y = -0.03; s.x = Math.random(); }
+          if (s.x > 1.03) s.x = -0.03;
+          if (s.x < -0.03) s.x = 1.03;
+        }
+        ctx.fillStyle = `rgba(255, 245, 245, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       const intro = Math.min(1, elapsed / 3.2);
       const bloom = Math.min(1, Math.max(0, (elapsed - 0.5) / 2.4)) * (1 + 0.04 * Math.sin(elapsed * 2));
@@ -786,19 +842,19 @@
         }
       }
 
-      // Medusas azules y rosas solo en el fondo
-      const depthFade = 0.46;
+      // Medusas en rojo Navidad (pequeñas, medianas y grandes)
+      const depthFade = 0.52;
       for (const jf of JELLYFISH) {
         const pulse = Math.sin(elapsed * jf.pulseRate + jf.phase);
         const jx = jf.xBase + Math.sin(elapsed * 0.30 + jf.phase) * jf.driftX;
         const jy = jf.yBase + Math.sin(elapsed * 0.38 + jf.phase) * jf.yAmp + pulse * 0.10;
         const jz = jf.zBase;
 
-        const bellMat = jf.color === "blue" ? "jellyBlue" : "jellyPink";
-        const tentMat = jf.color === "blue" ? "tentBlue" : "tentPink";
+        const bellMat = jf.color === "red" ? "jellyRed" : "jellyLight";
+        const tentMat = jf.color === "red" ? "tentRed" : "tentLight";
 
-        const rings = 11;
-        const segs = 28;
+        const rings = jf.scale < 1 ? 8 : 11;
+        const segs = jf.scale < 1 ? 18 : 26;
         for (let i = 0; i <= rings; i++) {
           const v = i / rings;
           const phi = v * Math.PI * 0.54;
@@ -827,12 +883,12 @@
           }
         }
 
-        const tentCount = 9;
+        const tentCount = jf.scale < 1 ? 5 : 9;
         for (let t = 0; t < tentCount; t++) {
           const baseA = (t / tentCount) * Math.PI * 2 + jf.phase;
           const tRad = 0.13 * jf.scale * (1 + pulse * 0.12);
           const len = (t % 2 === 0 ? 0.62 : 0.46) * jf.scale;
-          const steps = 22;
+          const steps = jf.scale < 1 ? 12 : 20;
           for (let s = 0; s < steps; s++) {
             const u = s / (steps - 1);
             const wave = Math.sin(u * 5.2 - elapsed * 2.2 + t * 1.1 + jf.phase) * 0.09 * u * jf.scale;
@@ -865,7 +921,7 @@
             if ((r * 19 + c * 11) % 67 === 0) {
               const phrase = ambientPhrases[(r + c) % ambientPhrases.length];
               const ch = phrase[(c + r) % phrase.length];
-              ctx.fillStyle = "rgba(255, 198, 224, 0.14)";
+              ctx.fillStyle = "rgba(255, 110, 120, 0.16)";
               ctx.fillText(ch, c * cellW, r * cellH);
             }
             continue;
@@ -890,7 +946,7 @@
 
       if (Math.floor(now / 120) % 2 === 0) {
         const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
-        statsEl.textContent = `rot ${deg.toFixed(2).padStart(6, "0")}°   bloom ${Math.round(bloom * 100)}%   ${theme.name}   letras ${letters}`;
+        statsEl.textContent = `rot ${deg.toFixed(1)}° · bloom ${Math.round(bloom * 100)}% · ${theme.name}`;
       }
 
       requestAnimationFrame(render);
